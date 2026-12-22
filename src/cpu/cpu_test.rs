@@ -126,15 +126,6 @@ fn test_0xa1_lda_indirect_y_load_data() {
 }
 
 #[test]
-fn test_0xea_nop_does_nothing() {
-    let mmu = Mmu::new(vec![0xEA, 0]);
-    let mut cpu = Cpu::new(mmu);
-    cpu.reset();
-    cpu.run();
-    assert_eq!(cpu.a_register, 0);
-}
-
-#[test]
 fn test_0xa2_ldx_inmediate_load_data() {
     let mmu = Mmu::new(vec![0xA2, 7, 0]);
     let mut cpu = Cpu::new(mmu);
@@ -216,6 +207,48 @@ fn test_0xbe_ldx_absolute_y_load_data() {
 
     cpu.run();
     assert_eq!(cpu.x_register, 9);
+}
+
+#[test]
+fn test_0xa0_ldy_inmediate_load_data() {
+    let mmu = Mmu::new(vec![0xA0, 7, 0]);
+    let mut cpu = Cpu::new(mmu);
+
+    cpu.reset();
+    cpu.run();
+    assert_eq!(cpu.y_register, 7);
+    assert_eq!(cpu.status_register & 0b10, 0);
+    assert_eq!(cpu.status_register & 0x80, 0);
+}
+
+#[test]
+fn test_0x85_sta_zero_page_store_data() {
+    let mmu = Mmu::new(vec![0x85, 0x30]);
+    let mut cpu = Cpu::new(mmu);
+    cpu.reset();
+    cpu.a_register = 15;
+    cpu.run();
+    assert_eq!(cpu.mmu.mem_read_u8(0x30), 15);
+}
+
+#[test]
+fn test_0x86_stx_zero_page_store_data() {
+    let mmu = Mmu::new(vec![0x86, 0x30]);
+    let mut cpu = Cpu::new(mmu);
+    cpu.reset();
+    cpu.x_register = 7;
+    cpu.run();
+    assert_eq!(cpu.mmu.mem_read_u8(0x30), 7);
+}
+
+#[test]
+fn test_0x84_sty_zero_page_store_data() {
+    let mmu = Mmu::new(vec![0x84, 0x30]);
+    let mut cpu = Cpu::new(mmu);
+    cpu.reset();
+    cpu.y_register = 9;
+    cpu.run();
+    assert_eq!(cpu.mmu.mem_read_u8(0x30), 9);
 }
 
 #[test]
@@ -320,4 +353,13 @@ fn test_0x90_bcc_with_negative_offset() {
     cpu.a_register = 1;
     cpu.run();
     assert_eq!(cpu.program_counter, 0x7F84);
+}
+
+#[test]
+fn test_0xea_nop_does_nothing() {
+    let mmu = Mmu::new(vec![0xEA, 0]);
+    let mut cpu = Cpu::new(mmu);
+    cpu.reset();
+    cpu.run();
+    assert_eq!(cpu.a_register, 0);
 }
