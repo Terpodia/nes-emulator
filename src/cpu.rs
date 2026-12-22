@@ -1,85 +1,82 @@
+mod cpu_fetch;
+mod instructions;
+
+use instructions::AddressingMode;
+use instructions::DataMemoryLocation;
+
+use crate::bus::Bus;
+use crate::mmu::Mmu;
+
 struct Cpu {
-    a_register : u8,
-    status_register : u8,
+    a_register: u8,
+    x_register: u8,
+    y_register: u8,
+    status_register: u8,
     program_counter: u16,
-    memory: [u8; 0x10000],
+    mmu: Mmu,
 }
 
 impl Cpu {
-    fn new() -> Self {
+    fn new(mmu: Mmu) -> Self {
         Cpu {
             a_register: 0,
+            x_register: 0,
+            y_register: 0,
             status_register: 0,
             program_counter: 0,
-            memory: [0; 0x10000],
+            mmu,
         }
     }
-    fn mem_read_u8(&self, address : u16) -> u8 {
-        self.memory[address as usize]
+    fn reset(&mut self) {
+        self.program_counter = self.mmu.mem_read_u16(0xFFFC);
     }
-    fn mem_read_u16(&self, address : u16) -> u16 {
-        let low_data = self.mem_read_u8(address) as u16;
-        let high_data = self.mem_read_u8(address+1) as u16;
-        low_data | (high_data << 8)
-    }
-    fn mem_write_u8(&mut self, address : u16, value : u8){
-        self.memory[address as usize] = value;
-    }
-    fn mem_write_u16(&mut self, address : u16, value : u16){
-        self.mem_write_u8(address, (value & 0xFF) as u8);
-        self.mem_write_u8(address + 1, (value >> 8) as u8);
-    }
-    fn load(&mut self, program: Vec<u8>){
-        self.memory[0x8000..(0x8000 + program.len())].copy_from_slice(&program[..]);
-        self.mem_write_u16(0xFFFC, 0x8000);
-    }
-    fn reset(&mut self){
-        self.program_counter = self.mem_read_u16(0xFFFC);
-    }
-    fn run(&mut self){
+    fn run(&mut self) {
         loop {
-            let opcode = self.mem_read_u8(self.program_counter);
-            match opcode {
-                0 => break,
-                0xA9 => {
-                    self.program_counter += 1;
-                    self.a_register = self.mem_read_u8(self.program_counter);
-                    if self.a_register == 0 {
-                        self.status_register |= 0b10;
-                    }
-                    else{
-                        self.status_register &= !0b10;
-                    }
-                    self.program_counter += 1;
-                }
-               _other => panic!("Unknown opcode"),
+            let opcode = self.mmu.mem_read_u8(self.program_counter);
+            self.program_counter += 1;
+            if opcode == 0 {
+                break;
+            }
+            instructions::execute_instruction_by_opcode(self, opcode);
+        }
+    }
+}
+
+impl Bus<DataMemoryLocation> for Cpu {
+    fn mem_read_u8(&self, data_location: DataMemoryLocation) -> u8 {
+        match data_location {
+            DataMemoryLocation::AccumulatorRegister => self.a_register,
+            DataMemoryLocation::MemoryAddress(address) => self.mmu.mem_read_u8(address),
+        }
+    }
+    fn mem_read_u16(&self, data_location: DataMemoryLocation) -> u16 {
+        match data_location {
+            DataMemoryLocation::AccumulatorRegister => {
+                panic!("Can't read 2 bytes from accumulator register")
+            }
+            DataMemoryLocation::MemoryAddress(address) => self.mmu.mem_read_u16(address),
+        }
+    }
+    fn mem_write_u8(&mut self, data_location: DataMemoryLocation, value: u8) {
+        match data_location {
+            DataMemoryLocation::AccumulatorRegister => {
+                self.a_register = value;
+            }
+            DataMemoryLocation::MemoryAddress(address) => {
+                self.mmu.mem_write_u8(address, value);
+            }
+        }
+    }
+    fn mem_write_u16(&mut self, data_location: DataMemoryLocation, value: u16) {
+        match data_location {
+            DataMemoryLocation::AccumulatorRegister => {
+                panic!("Can't write 2 bytes to accumulator register");
+            }
+            DataMemoryLocation::MemoryAddress(address) => {
+                self.mmu.mem_write_u16(address, value);
             }
         }
     }
 }
 
-#[cfg(test)]
-mod test {
-    use super::*;
-
-    #[test]
-    fn test_0xa9_lda_inmediate_load_data() {
-        let mut cpu = Cpu::new();
-        cpu.load(vec![0xA9, 0x7, 0]);
-        cpu.reset();
-        cpu.run();
-        assert_eq!(cpu.a_register, 0x7);
-        assert_eq!(cpu.status_register & 0b10, 0);
-    }
-
-    #[test]
-    fn test_0xa9_lda_zero_flag() {
-        let mut cpu = Cpu::new();
-        cpu.load(vec![0xA9, 0x0, 0]);
-        cpu.reset();
-        cpu.run();
-        assert_eq!(cpu.a_register, 0x0);
-        assert_eq!(cpu.status_register & 0b10, 0b10);
-    }
-}
-
+mod cpu_test;
