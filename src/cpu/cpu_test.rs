@@ -306,6 +306,55 @@ fn test_0x46_lsr_shifts_negative_flag() {
 }
 
 #[test]
+fn test_0x0a_asl_shifts_a_register() {
+    let mmu = Mmu::new(vec![0x0A, 0x00]);
+    let mut cpu = Cpu::new(mmu);
+    cpu.reset();
+    cpu.a_register = 4;
+    cpu.run();
+    assert_eq!(cpu.a_register, 8);
+    assert_eq!(cpu.status_register & 0b1, 0);
+    assert_eq!(cpu.status_register & 0b10, 0);
+    assert_eq!(cpu.status_register & 0x80, 0);
+}
+
+#[test]
+fn test_0x0a_asl_zero_flag() {
+    let mmu = Mmu::new(vec![0x0A, 0x00]);
+    let mut cpu = Cpu::new(mmu);
+    cpu.reset();
+    cpu.a_register = 0;
+    cpu.run();
+    assert_eq!(cpu.a_register, 0);
+    assert_eq!(cpu.status_register & 0b10, 0b10);
+}
+
+#[test]
+fn test_0x0a_asl_negative_flag() {
+    let mmu = Mmu::new(vec![0x0A, 0x00]);
+    let mut cpu = Cpu::new(mmu);
+    cpu.reset();
+    cpu.a_register = 0x40;
+    cpu.run();
+    assert_eq!(cpu.a_register, 0x80);
+    assert_eq!(cpu.status_register & 0b10, 0);
+    assert_eq!(cpu.status_register & 0x80, 0x80);
+}
+
+#[test]
+fn test_0x0a_asl_carry_flag() {
+    let mmu = Mmu::new(vec![0x0A, 0x00]);
+    let mut cpu = Cpu::new(mmu);
+    cpu.reset();
+    cpu.a_register = 0x80;
+    cpu.run();
+    assert_eq!(cpu.a_register, 0);
+    assert_eq!(cpu.status_register & 1, 1);
+    assert_eq!(cpu.status_register & 0b10, 0b10);
+    assert_eq!(cpu.status_register & 0x80, 0);
+}
+
+#[test]
 fn test_0x4c_jmp_absolute() {
     let mmu = Mmu::new(vec![0x4C, 0xFF, 0x80, 0]);
     let mut cpu = Cpu::new(mmu);
