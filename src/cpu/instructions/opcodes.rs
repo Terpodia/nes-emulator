@@ -8,6 +8,7 @@ use instructions::access::*;
 use instructions::arithmetic::*;
 use instructions::bitwise::*;
 use instructions::branch::*;
+use instructions::compare::*;
 use instructions::jump::*;
 use instructions::other::nop;
 use instructions::shift::*;
@@ -122,6 +123,20 @@ static OPCODES_TO_INSTRUCTION: LazyLock<HashMap<u8, Instruction>> = LazyLock::ne
         (0x51, Instruction::new(eor, AddressingMode::IndirectY)),
         (0x24, Instruction::new(bit, AddressingMode::ZeroPage)),
         (0x2C, Instruction::new(bit, AddressingMode::Absolute)),
+        (0xC9, Instruction::new(cmp, AddressingMode::Inmediate)),
+        (0xC5, Instruction::new(cmp, AddressingMode::ZeroPage)),
+        (0xD5, Instruction::new(cmp, AddressingMode::ZeroPageX)),
+        (0xCD, Instruction::new(cmp, AddressingMode::Absolute)),
+        (0xDD, Instruction::new(cmp, AddressingMode::AbsoluteX)),
+        (0xD9, Instruction::new(cmp, AddressingMode::AbsoluteY)),
+        (0xC1, Instruction::new(cmp, AddressingMode::IndirectX)),
+        (0xD1, Instruction::new(cmp, AddressingMode::IndirectY)),
+        (0xE0, Instruction::new(cpx, AddressingMode::Inmediate)),
+        (0xE4, Instruction::new(cpx, AddressingMode::ZeroPage)),
+        (0xEC, Instruction::new(cpx, AddressingMode::Absolute)),
+        (0xC0, Instruction::new(cpy, AddressingMode::Inmediate)),
+        (0xC4, Instruction::new(cpy, AddressingMode::ZeroPage)),
+        (0xCC, Instruction::new(cpy, AddressingMode::Absolute)),
         (0x4C, Instruction::new(jmp, AddressingMode::Absolute)),
         (0x6C, Instruction::new(jmp, AddressingMode::Indirect)),
         (0x90, Instruction::new(bcc, AddressingMode::Relative)),
