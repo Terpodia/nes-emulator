@@ -294,6 +294,81 @@ fn test_0x98_tya_copies_y_register_to_accumulator() {
 }
 
 #[test]
+fn test_0x69_adc_adds_inmediate_to_accumulator() {
+    let mmu = Mmu::new(vec![0x69, 24, 0]);
+    let mut cpu = Cpu::new(mmu);
+    cpu.reset();
+    cpu.a_register = 3;
+    cpu.run();
+    assert_eq!(cpu.a_register, 27);
+}
+
+#[test]
+fn test_0x69_adc_adds_carry_to_accumulator() {
+    let mmu = Mmu::new(vec![0x69, 24, 0]);
+    let mut cpu = Cpu::new(mmu);
+    cpu.reset();
+    cpu.a_register = 3;
+    cpu.status_register = 1;
+    cpu.run();
+    assert_eq!(cpu.a_register, 28);
+    assert_eq!(cpu.status_register & 0b10, 0);
+    assert_eq!(cpu.status_register & 0b1, 0);
+}
+
+#[test]
+fn test_0x69_adc_can_set_zero_flag() {
+    let mmu = Mmu::new(vec![0x69, 0, 0]);
+    let mut cpu = Cpu::new(mmu);
+    cpu.reset();
+    cpu.a_register = 0;
+    cpu.run();
+    assert_eq!(cpu.a_register, 0);
+    assert_eq!(cpu.status_register & 0b10, 0b10);
+    assert_eq!(cpu.status_register & 0x40, 0);
+}
+
+#[test]
+fn test_0x69_adc_can_set_carry_flag() {
+    let mmu = Mmu::new(vec![0x69, 0xFE, 0]);
+    let mut cpu = Cpu::new(mmu);
+    cpu.reset();
+    cpu.a_register = 2;
+    cpu.run();
+    assert_eq!(cpu.a_register, 0);
+    assert_eq!(cpu.status_register & 0b10, 0b10);
+    assert_eq!(cpu.status_register & 0b1, 0b1);
+    assert_eq!(cpu.status_register & 0x40, 0);
+}
+
+#[test]
+fn test_0x69_adc_can_set_overflow_flag() {
+    let mmu = Mmu::new(vec![0x69, 0x7E, 0]);
+    let mut cpu = Cpu::new(mmu);
+    cpu.reset();
+    cpu.a_register = 0x2;
+    cpu.run();
+    assert_eq!(cpu.a_register, 0x80);
+    assert_eq!(cpu.status_register & 0b10, 0);
+    assert_eq!(cpu.status_register & 0b1, 0);
+    assert_eq!(cpu.status_register & 0x40, 0x40);
+}
+
+#[test]
+fn test_0x69_adc_can_set_negative_flag() {
+    let mmu = Mmu::new(vec![0x69, 0x80, 0]);
+    let mut cpu = Cpu::new(mmu);
+    cpu.reset();
+    cpu.a_register = 0x2;
+    cpu.run();
+    assert_eq!(cpu.a_register, 0x82);
+    assert_eq!(cpu.status_register & 0b10, 0);
+    assert_eq!(cpu.status_register & 0b1, 0);
+    assert_eq!(cpu.status_register & 0x40, 0);
+    assert_eq!(cpu.status_register & 0x80, 0x80);
+}
+
+#[test]
 fn test_0x4a_lsr_shifts_a_register() {
     let mmu = Mmu::new(vec![0x4A, 0x00]);
     let mut cpu = Cpu::new(mmu);

@@ -5,6 +5,7 @@ use std::sync::LazyLock;
 use instructions::AddressingMode;
 use instructions::Instruction;
 use instructions::access::*;
+use instructions::arithmetic::*;
 use instructions::branch::*;
 use instructions::jump::*;
 use instructions::other::nop;
@@ -46,6 +47,34 @@ static OPCODES_TO_INSTRUCTION: LazyLock<HashMap<u8, Instruction>> = LazyLock::ne
         (0xA8, Instruction::new(tay, AddressingMode::NoneAddressing)),
         (0x8A, Instruction::new(txa, AddressingMode::NoneAddressing)),
         (0x98, Instruction::new(tya, AddressingMode::NoneAddressing)),
+        (0x69, Instruction::new(adc, AddressingMode::Inmediate)),
+        (0x65, Instruction::new(adc, AddressingMode::ZeroPage)),
+        (0x75, Instruction::new(adc, AddressingMode::ZeroPageX)),
+        (0x6D, Instruction::new(adc, AddressingMode::Absolute)),
+        (0x7D, Instruction::new(adc, AddressingMode::AbsoluteX)),
+        (0x79, Instruction::new(adc, AddressingMode::AbsoluteY)),
+        (0x61, Instruction::new(adc, AddressingMode::IndirectX)),
+        (0x71, Instruction::new(adc, AddressingMode::IndirectY)),
+        (0xE9, Instruction::new(sbc, AddressingMode::Inmediate)),
+        (0xE5, Instruction::new(sbc, AddressingMode::ZeroPage)),
+        (0xF5, Instruction::new(sbc, AddressingMode::ZeroPageX)),
+        (0xED, Instruction::new(sbc, AddressingMode::Absolute)),
+        (0xFD, Instruction::new(sbc, AddressingMode::AbsoluteX)),
+        (0xF9, Instruction::new(sbc, AddressingMode::AbsoluteY)),
+        (0xE1, Instruction::new(sbc, AddressingMode::IndirectX)),
+        (0xF1, Instruction::new(sbc, AddressingMode::IndirectY)),
+        (0xE6, Instruction::new(inc, AddressingMode::ZeroPage)),
+        (0xF6, Instruction::new(inc, AddressingMode::ZeroPageX)),
+        (0xEE, Instruction::new(inc, AddressingMode::Absolute)),
+        (0xFE, Instruction::new(inc, AddressingMode::AbsoluteX)),
+        (0xE8, Instruction::new(inx, AddressingMode::NoneAddressing)),
+        (0xC8, Instruction::new(iny, AddressingMode::NoneAddressing)),
+        (0xC6, Instruction::new(dec, AddressingMode::ZeroPage)),
+        (0xD6, Instruction::new(dec, AddressingMode::ZeroPageX)),
+        (0xCE, Instruction::new(dec, AddressingMode::Absolute)),
+        (0xDE, Instruction::new(dec, AddressingMode::AbsoluteX)),
+        (0xCA, Instruction::new(dex, AddressingMode::NoneAddressing)),
+        (0x88, Instruction::new(dey, AddressingMode::NoneAddressing)),
         (0x4A, Instruction::new(lsr, AddressingMode::Accumulator)),
         (0x46, Instruction::new(lsr, AddressingMode::ZeroPage)),
         (0x56, Instruction::new(lsr, AddressingMode::ZeroPageX)),

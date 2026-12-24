@@ -1,4 +1,5 @@
 mod access;
+mod arithmetic;
 mod branch;
 mod jump;
 mod opcodes;
