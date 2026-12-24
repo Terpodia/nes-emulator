@@ -140,6 +140,13 @@ static OPCODES_TO_INSTRUCTION: LazyLock<HashMap<u8, Instruction>> = LazyLock::ne
         (0x4C, Instruction::new(jmp, AddressingMode::Absolute)),
         (0x6C, Instruction::new(jmp, AddressingMode::Indirect)),
         (0x90, Instruction::new(bcc, AddressingMode::Relative)),
+        (0xB0, Instruction::new(bcs, AddressingMode::Relative)),
+        (0xF0, Instruction::new(beq, AddressingMode::Relative)),
+        (0xD0, Instruction::new(bne, AddressingMode::Relative)),
+        (0x10, Instruction::new(bpl, AddressingMode::Relative)),
+        (0x30, Instruction::new(bmi, AddressingMode::Relative)),
+        (0x50, Instruction::new(bvc, AddressingMode::Relative)),
+        (0x70, Instruction::new(bvs, AddressingMode::Relative)),
         (0xEA, Instruction::new(nop, AddressingMode::NoneAddressing)),
     ])
 });

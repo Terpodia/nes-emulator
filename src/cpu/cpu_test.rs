@@ -538,22 +538,20 @@ fn test_0x6c_jmp_indirect_bug() {
 
 #[test]
 fn test_0x90_bcc_with_positive_offset() {
-    let mmu = Mmu::new(vec![0x4A, 0x90, 0x10, 0]);
+    let mmu = Mmu::new(vec![0x90, 0x10, 0]);
     let mut cpu = Cpu::new(mmu);
     cpu.reset();
-    cpu.a_register = 1;
     cpu.run();
-    assert_eq!(cpu.program_counter, 0x8014);
+    assert_eq!(cpu.program_counter, 0x8013);
 }
 
 #[test]
 fn test_0x90_bcc_with_negative_offset() {
-    let mmu = Mmu::new(vec![0x4A, 0x90, 0x80, 0]);
+    let mmu = Mmu::new(vec![0x90, 0x80, 0]);
     let mut cpu = Cpu::new(mmu);
     cpu.reset();
-    cpu.a_register = 1;
     cpu.run();
-    assert_eq!(cpu.program_counter, 0x7F84);
+    assert_eq!(cpu.program_counter, 0x8002 - 0x80 + 1);
 }
 
 #[test]
