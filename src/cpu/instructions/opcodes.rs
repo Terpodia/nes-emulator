@@ -6,6 +6,7 @@ use instructions::AddressingMode;
 use instructions::Instruction;
 use instructions::access::*;
 use instructions::arithmetic::*;
+use instructions::bitwise::*;
 use instructions::branch::*;
 use instructions::jump::*;
 use instructions::other::nop;
@@ -95,6 +96,32 @@ static OPCODES_TO_INSTRUCTION: LazyLock<HashMap<u8, Instruction>> = LazyLock::ne
         (0x76, Instruction::new(ror, AddressingMode::ZeroPageX)),
         (0x6E, Instruction::new(ror, AddressingMode::Absolute)),
         (0x7E, Instruction::new(ror, AddressingMode::AbsoluteX)),
+        (0x29, Instruction::new(and, AddressingMode::Inmediate)),
+        (0x25, Instruction::new(and, AddressingMode::ZeroPage)),
+        (0x35, Instruction::new(and, AddressingMode::ZeroPageX)),
+        (0x2D, Instruction::new(and, AddressingMode::Absolute)),
+        (0x3D, Instruction::new(and, AddressingMode::AbsoluteX)),
+        (0x39, Instruction::new(and, AddressingMode::AbsoluteY)),
+        (0x21, Instruction::new(and, AddressingMode::IndirectX)),
+        (0x31, Instruction::new(and, AddressingMode::IndirectY)),
+        (0x09, Instruction::new(ora, AddressingMode::Inmediate)),
+        (0x05, Instruction::new(ora, AddressingMode::ZeroPage)),
+        (0x15, Instruction::new(ora, AddressingMode::ZeroPageX)),
+        (0x0D, Instruction::new(ora, AddressingMode::Absolute)),
+        (0x1D, Instruction::new(ora, AddressingMode::AbsoluteX)),
+        (0x19, Instruction::new(ora, AddressingMode::AbsoluteY)),
+        (0x01, Instruction::new(ora, AddressingMode::IndirectX)),
+        (0x11, Instruction::new(ora, AddressingMode::IndirectY)),
+        (0x49, Instruction::new(eor, AddressingMode::Inmediate)),
+        (0x45, Instruction::new(eor, AddressingMode::ZeroPage)),
+        (0x55, Instruction::new(eor, AddressingMode::ZeroPageX)),
+        (0x4D, Instruction::new(eor, AddressingMode::Absolute)),
+        (0x5D, Instruction::new(eor, AddressingMode::AbsoluteX)),
+        (0x59, Instruction::new(eor, AddressingMode::AbsoluteY)),
+        (0x41, Instruction::new(eor, AddressingMode::IndirectX)),
+        (0x51, Instruction::new(eor, AddressingMode::IndirectY)),
+        (0x24, Instruction::new(bit, AddressingMode::ZeroPage)),
+        (0x2C, Instruction::new(bit, AddressingMode::Absolute)),
         (0x4C, Instruction::new(jmp, AddressingMode::Absolute)),
         (0x6C, Instruction::new(jmp, AddressingMode::Indirect)),
         (0x90, Instruction::new(bcc, AddressingMode::Relative)),
