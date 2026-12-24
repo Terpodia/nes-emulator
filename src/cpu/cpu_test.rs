@@ -252,6 +252,48 @@ fn test_0x84_sty_zero_page_store_data() {
 }
 
 #[test]
+fn test_0xaa_tax_copies_accumulator_to_x_register() {
+    let mmu = Mmu::new(vec![0xAA, 0x4A, 0]);
+    let mut cpu = Cpu::new(mmu);
+    cpu.reset();
+    cpu.a_register = 8;
+    cpu.run();
+    assert_eq!(cpu.a_register, 4);
+    assert_eq!(cpu.x_register, 8);
+}
+
+#[test]
+fn test_0xa8_tay_copies_accumulator_to_y_register() {
+    let mmu = Mmu::new(vec![0xA8, 0x4A, 0]);
+    let mut cpu = Cpu::new(mmu);
+    cpu.reset();
+    cpu.a_register = 8;
+    cpu.run();
+    assert_eq!(cpu.a_register, 4);
+    assert_eq!(cpu.y_register, 8);
+}
+
+#[test]
+fn test_0x8a_txa_copies_x_register_to_accumulator() {
+    let mmu = Mmu::new(vec![0x8A, 0]);
+    let mut cpu = Cpu::new(mmu);
+    cpu.reset();
+    cpu.x_register = 8;
+    cpu.run();
+    assert_eq!(cpu.a_register, 8);
+}
+
+#[test]
+fn test_0x98_tya_copies_y_register_to_accumulator() {
+    let mmu = Mmu::new(vec![0x98, 0]);
+    let mut cpu = Cpu::new(mmu);
+    cpu.reset();
+    cpu.y_register = 8;
+    cpu.run();
+    assert_eq!(cpu.a_register, 8);
+}
+
+#[test]
 fn test_0x4a_lsr_shifts_a_register() {
     let mmu = Mmu::new(vec![0x4A, 0x00]);
     let mut cpu = Cpu::new(mmu);

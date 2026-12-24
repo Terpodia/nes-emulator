@@ -1,4 +1,5 @@
 mod cpu_fetch;
+mod cpu_utils;
 mod instructions;
 
 use instructions::AddressingMode;

@@ -1,4 +1,5 @@
 mod bus;
+mod common;
 mod cpu;
 mod mmu;
 

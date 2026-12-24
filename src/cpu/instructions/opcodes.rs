@@ -9,6 +9,7 @@ use instructions::branch::*;
 use instructions::jump::*;
 use instructions::other::nop;
 use instructions::shift::*;
+use instructions::transfer::*;
 
 static OPCODES_TO_INSTRUCTION: LazyLock<HashMap<u8, Instruction>> = LazyLock::new(|| {
     HashMap::from([
@@ -41,6 +42,10 @@ static OPCODES_TO_INSTRUCTION: LazyLock<HashMap<u8, Instruction>> = LazyLock::ne
         (0x96, Instruction::new(stx, AddressingMode::ZeroPageY)),
         (0x8E, Instruction::new(stx, AddressingMode::Absolute)),
         (0x84, Instruction::new(sty, AddressingMode::ZeroPage)),
+        (0xAA, Instruction::new(tax, AddressingMode::NoneAddressing)),
+        (0xA8, Instruction::new(tay, AddressingMode::NoneAddressing)),
+        (0x8A, Instruction::new(txa, AddressingMode::NoneAddressing)),
+        (0x98, Instruction::new(tya, AddressingMode::NoneAddressing)),
         (0x4A, Instruction::new(lsr, AddressingMode::Accumulator)),
         (0x46, Instruction::new(lsr, AddressingMode::ZeroPage)),
         (0x56, Instruction::new(lsr, AddressingMode::ZeroPageX)),

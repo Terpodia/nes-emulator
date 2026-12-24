@@ -4,6 +4,7 @@ mod jump;
 mod opcodes;
 mod other;
 mod shift;
+mod transfer;
 
 use crate::cpu::Cpu;
 
