@@ -8,8 +8,8 @@ fn test_0xa9_lda_inmediate_load_data() {
     cpu.reset();
     cpu.run();
     assert_eq!(cpu.a_register, 7);
-    assert_eq!(cpu.status_register & 0b10, 0);
-    assert_eq!(cpu.status_register & 0x80, 0);
+    assert_eq!(cpu.zero_flag(), 0);
+    assert_eq!(cpu.negative_flag(), 0);
 }
 
 #[test]
@@ -19,8 +19,8 @@ fn test_lda_zero_flag() {
     cpu.reset();
     cpu.run();
     assert_eq!(cpu.a_register, 0);
-    assert_eq!(cpu.status_register & 0b10, 0b10);
-    assert_eq!(cpu.status_register & 0x80, 0);
+    assert_eq!(cpu.zero_flag(), 1);
+    assert_eq!(cpu.negative_flag(), 0);
 }
 
 #[test]
@@ -30,8 +30,8 @@ fn test_lda_negative_flag() {
     cpu.reset();
     cpu.run();
     assert_eq!(cpu.a_register, 0xFF);
-    assert_eq!(cpu.status_register & 0b10, 0);
-    assert_eq!(cpu.status_register & 0x80, 0x80);
+    assert_eq!(cpu.zero_flag(), 0);
+    assert_eq!(cpu.negative_flag(), 1);
 }
 
 #[test]
@@ -134,8 +134,8 @@ fn test_0xa2_ldx_inmediate_load_data() {
     cpu.run();
     assert_eq!(cpu.a_register, 0);
     assert_eq!(cpu.x_register, 7);
-    assert_eq!(cpu.status_register & 0b10, 0);
-    assert_eq!(cpu.status_register & 0x80, 0);
+    assert_eq!(cpu.zero_flag(), 0);
+    assert_eq!(cpu.negative_flag(), 0);
 }
 
 #[test]
@@ -145,7 +145,7 @@ fn test_ldx_zero_flag() {
     cpu.reset();
     cpu.run();
     assert_eq!(cpu.x_register, 0);
-    assert_eq!(cpu.status_register & 0b10, 0b10);
+    assert_eq!(cpu.zero_flag(), 1);
 }
 
 #[test]
@@ -155,8 +155,8 @@ fn test_ldx_negative_flag() {
     cpu.reset();
     cpu.run();
     assert_eq!(cpu.x_register, 0xFF);
-    assert_eq!(cpu.status_register & 0b10, 0);
-    assert_eq!(cpu.status_register & 0x80, 0x80);
+    assert_eq!(cpu.zero_flag(), 0);
+    assert_eq!(cpu.negative_flag(), 1);
 }
 
 #[test]
@@ -217,8 +217,8 @@ fn test_0xa0_ldy_inmediate_load_data() {
     cpu.reset();
     cpu.run();
     assert_eq!(cpu.y_register, 7);
-    assert_eq!(cpu.status_register & 0b10, 0);
-    assert_eq!(cpu.status_register & 0x80, 0);
+    assert_eq!(cpu.zero_flag(), 0);
+    assert_eq!(cpu.negative_flag(), 0);
 }
 
 #[test]
@@ -312,8 +312,8 @@ fn test_0x69_adc_adds_carry_to_accumulator() {
     cpu.status_register = 1;
     cpu.run();
     assert_eq!(cpu.a_register, 28);
-    assert_eq!(cpu.status_register & 0b10, 0);
-    assert_eq!(cpu.status_register & 0b1, 0);
+    assert_eq!(cpu.zero_flag(), 0);
+    assert_eq!(cpu.carry_flag(), 0);
 }
 
 #[test]
@@ -324,8 +324,8 @@ fn test_0x69_adc_can_set_zero_flag() {
     cpu.a_register = 0;
     cpu.run();
     assert_eq!(cpu.a_register, 0);
-    assert_eq!(cpu.status_register & 0b10, 0b10);
-    assert_eq!(cpu.status_register & 0x40, 0);
+    assert_eq!(cpu.zero_flag(), 1);
+    assert_eq!(cpu.overflow_flag(), 0);
 }
 
 #[test]
@@ -337,8 +337,8 @@ fn test_0x69_adc_can_set_carry_flag() {
     cpu.run();
     assert_eq!(cpu.a_register, 0);
     assert_eq!(cpu.status_register & 0b10, 0b10);
-    assert_eq!(cpu.status_register & 0b1, 0b1);
-    assert_eq!(cpu.status_register & 0x40, 0);
+    assert_eq!(cpu.carry_flag(), 1);
+    assert_eq!(cpu.overflow_flag(), 0);
 }
 
 #[test]
@@ -349,9 +349,9 @@ fn test_0x69_adc_can_set_overflow_flag() {
     cpu.a_register = 0x2;
     cpu.run();
     assert_eq!(cpu.a_register, 0x80);
-    assert_eq!(cpu.status_register & 0b10, 0);
-    assert_eq!(cpu.status_register & 0b1, 0);
-    assert_eq!(cpu.status_register & 0x40, 0x40);
+    assert_eq!(cpu.carry_flag(), 0);
+    assert_eq!(cpu.zero_flag(), 0);
+    assert_eq!(cpu.overflow_flag(), 1);
 }
 
 #[test]
@@ -362,10 +362,10 @@ fn test_0x69_adc_can_set_negative_flag() {
     cpu.a_register = 0x2;
     cpu.run();
     assert_eq!(cpu.a_register, 0x82);
-    assert_eq!(cpu.status_register & 0b10, 0);
-    assert_eq!(cpu.status_register & 0b1, 0);
-    assert_eq!(cpu.status_register & 0x40, 0);
-    assert_eq!(cpu.status_register & 0x80, 0x80);
+    assert_eq!(cpu.carry_flag(), 0);
+    assert_eq!(cpu.zero_flag(), 0);
+    assert_eq!(cpu.overflow_flag(), 0);
+    assert_eq!(cpu.negative_flag(), 1);
 }
 
 #[test]
@@ -386,7 +386,7 @@ fn test_0x4a_lsr_zero_flag() {
     cpu.a_register = 1;
     cpu.run();
     assert_eq!(cpu.a_register, 0);
-    assert_eq!(cpu.status_register & 0b10, 0b10);
+    assert_eq!(cpu.zero_flag(), 1);
 }
 
 #[test]
@@ -397,9 +397,9 @@ fn test_0x4a_lsr_carry_flag() {
     cpu.a_register = 3;
     cpu.run();
     assert_eq!(cpu.a_register, 1);
-    assert_eq!(cpu.status_register & 0b1, 1);
-    assert_eq!(cpu.status_register & 0b10, 0);
-    assert_eq!(cpu.status_register & 0x80, 0);
+    assert_eq!(cpu.carry_flag(), 1);
+    assert_eq!(cpu.zero_flag(), 0);
+    assert_eq!(cpu.negative_flag(), 0);
 }
 
 #[test]
@@ -413,13 +413,13 @@ fn test_0x46_lsr_shifts_zero_page() {
 }
 
 #[test]
-fn test_0x46_lsr_shifts_negative_flag() {
+fn test_0x46_lsr_shifts_negative_flag_is_always_zero() {
     let mmu = Mmu::new(vec![0xA9, 0xFF, 0x46, 0x10]);
     let mut cpu = Cpu::new(mmu);
     cpu.reset();
     cpu.mmu.mem_write_u8(0x10, 8);
     cpu.run();
-    assert_eq!(cpu.status_register & 0x80, 0);
+    assert_eq!(cpu.negative_flag(), 0);
 }
 
 #[test]
@@ -430,9 +430,9 @@ fn test_0x0a_asl_shifts_a_register() {
     cpu.a_register = 4;
     cpu.run();
     assert_eq!(cpu.a_register, 8);
-    assert_eq!(cpu.status_register & 0b1, 0);
-    assert_eq!(cpu.status_register & 0b10, 0);
-    assert_eq!(cpu.status_register & 0x80, 0);
+    assert_eq!(cpu.carry_flag(), 0);
+    assert_eq!(cpu.zero_flag(), 0);
+    assert_eq!(cpu.negative_flag(), 0);
 }
 
 #[test]
@@ -443,7 +443,7 @@ fn test_0x0a_asl_zero_flag() {
     cpu.a_register = 0;
     cpu.run();
     assert_eq!(cpu.a_register, 0);
-    assert_eq!(cpu.status_register & 0b10, 0b10);
+    assert_eq!(cpu.zero_flag(), 1);
 }
 
 #[test]
@@ -454,8 +454,8 @@ fn test_0x0a_asl_negative_flag() {
     cpu.a_register = 0x40;
     cpu.run();
     assert_eq!(cpu.a_register, 0x80);
-    assert_eq!(cpu.status_register & 0b10, 0);
-    assert_eq!(cpu.status_register & 0x80, 0x80);
+    assert_eq!(cpu.zero_flag(), 0);
+    assert_eq!(cpu.negative_flag(), 1);
 }
 
 #[test]
@@ -466,9 +466,9 @@ fn test_0x0a_asl_carry_flag() {
     cpu.a_register = 0x80;
     cpu.run();
     assert_eq!(cpu.a_register, 0);
-    assert_eq!(cpu.status_register & 1, 1);
-    assert_eq!(cpu.status_register & 0b10, 0b10);
-    assert_eq!(cpu.status_register & 0x80, 0);
+    assert_eq!(cpu.carry_flag(), 1);
+    assert_eq!(cpu.zero_flag(), 1);
+    assert_eq!(cpu.negative_flag(), 0);
 }
 
 #[test]
@@ -478,9 +478,9 @@ fn test_0xc9_cmp_can_set_negative_flag() {
     cpu.reset();
     cpu.a_register = 0x4;
     cpu.run();
-    assert_eq!(cpu.status_register & 1, 0);
-    assert_eq!(cpu.status_register & 0b10, 0);
-    assert_eq!(cpu.status_register & 0x80, 0x80);
+    assert_eq!(cpu.carry_flag(), 0);
+    assert_eq!(cpu.zero_flag(), 0);
+    assert_eq!(cpu.negative_flag(), 1);
 }
 
 #[test]
@@ -490,8 +490,8 @@ fn test_0xc9_cmp_can_set_zero_flag() {
     cpu.reset();
     cpu.a_register = 0x10;
     cpu.run();
-    assert_eq!(cpu.status_register & 0b10, 0b10);
-    assert_eq!(cpu.status_register & 0x80, 0);
+    assert_eq!(cpu.zero_flag(), 1);
+    assert_eq!(cpu.negative_flag(), 0);
 }
 
 #[test]
@@ -501,9 +501,9 @@ fn test_0xc9_cmp_can_set_carry_flag() {
     cpu.reset();
     cpu.a_register = 0x11;
     cpu.run();
-    assert_eq!(cpu.status_register & 0b1, 0b1);
-    assert_eq!(cpu.status_register & 0b10, 0);
-    assert_eq!(cpu.status_register & 0x80, 0);
+    assert_eq!(cpu.carry_flag(), 1);
+    assert_eq!(cpu.zero_flag(), 0);
+    assert_eq!(cpu.negative_flag(), 0);
 }
 
 #[test]
